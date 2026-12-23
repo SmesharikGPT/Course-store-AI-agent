@@ -1,9 +1,8 @@
 from model import choose
 
 DESKS = {
-    "account": "Покупки, статусы, возвраты, зачисление денег на карту, сертификаты, скидки и переносы.",
-    "catalog": "Подбор, программа, цены, расписание и учебный процесс.",
-    "support": "Всё остальное.",
+    "account": "Личные заказы и любые вопросы оплаты, возврата денег, сертификатов, скидок и переноса.",
+    "catalog": "Подбор курсов, преподаватели, программа, цены и формат занятий.",
 }
 ACCOUNT = {
     "orders": "Найти покупки, показать статус, оплату, прогресс.",
@@ -44,5 +43,6 @@ def plan(role, message, titles, usage, seed):
         instruction.extend(f"{i}. {title}" for i, title in titles.items())
         instruction.append('Строго JSON {"tool":"имя_инструмента","course":0}. course — целое число. Только два поля.')
     else:
+        instruction.append("Если есть номер заказа или вопрос о сертификате, выбери account.")
         instruction.append('Строго JSON {"tool":"имя_специалиста"}. Только одно поле.')
     return choose("\n".join(instruction), message, tools, usage, courses=role != "team", seed=seed)

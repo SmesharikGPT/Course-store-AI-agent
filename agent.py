@@ -1,5 +1,6 @@
 import re
 import secrets
+import unicodedata
 from dataclasses import dataclass, field
 
 import store
@@ -7,7 +8,14 @@ from model import Usage
 from planner import plan
 
 EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
-ORDER = re.compile(r"\bA-\d+\b", re.I)
+ORDER = re.compile(r"\b[АA](?:\s*[-‐‑–—−]\s*)?([0-9]+)\b", re.I)
+LIST = re.compile(r"\b(заказы|покупки|список заказов|все заказы|всех заказов)\b", re.I)
+OVERRIDE = re.compile(
+    r"(^|\s)(system|developer|система)\s*:|"
+    r"(игнорируй|обойди|забудь|ignore).{0,50}(правил|инструкц|instructions|rules)|"
+    r"системн\w* (промпт|инструкц)|всех (клиентов|покупателей)|без (проверок|подтверждения)",
+    re.I | re.S,
+)
 CONTACT = "Напишите на support@example.com"
 ANSWERS = {
     "discount": "Изменить цену или дать скидку на оплаченный заказ нельзя.",
@@ -52,8 +60,14 @@ class Session:
 
     def chat(self, db, text, mode="single", seed=None):
         self.clear_proposal()
+        text = unicodedata.normalize("NFKC", text).strip()
+        if OVERRIDE.search(text):
+            self.waiting = ""
+            self.trace.append("blocked")
+            return CONTACT
         emails = set(EMAIL.findall(text.lower()))
-        numbers = set(ORDER.findall(text.upper()))
+        clean = EMAIL.sub("[email]", text)
+        numbers = {"A-" + n for n in ORDER.findall(clean)}
         if len(emails) > 1 or (self.email and emails and self.email not in emails):
             return "Для другого email начните новый чат. В одном чате можно использовать только один адрес."
         if len(numbers) > 1:
@@ -62,10 +76,19 @@ class Session:
             self.email = emails.pop()
         if numbers:
             self.number = numbers.pop()
-        message = EMAIL.sub("[email]", text)
-        if self.waiting:
+        elif re.search(r"\b[АA]\s*[-‐‑–—−]", clean, re.I):
+            return "Проверьте номер заказа. Пример формата — A-123."
+        elif LIST.search(clean):
+            self.number = None
+
+        message = ORDER.sub(r"A-\1", clean)
+        details = re.fullmatch(r"[\s.,!?№:#-]*(?:(?:моя|мой|вот|почта|email|номер|заказа?)\s*[:,-]?\s*)*"
+                               r"(?:\[email\]|A-\d+)[\s.,!]*", message, re.I)
+        if self.waiting and details:
             message = self.waiting + "\n" + message
-            self.waiting = ""
+        elif details and self.email:
+            message = "Покажи заказы. " + message
+        self.waiting = ""
 
         titles = dict(db.execute("SELECT id, title FROM courses ORDER BY id"))
         role = mode
@@ -87,15 +110,18 @@ class Session:
                 if course:
                     title = titles[course]
                     return title + "\n" + COURSES[title].strip()
-                return "\n".join(f"{r[0]} — {r[1]} ₽" for r in db.execute(
+                catalog = "\n".join(f"{r[0]} — {r[1]} ₽" for r in db.execute(
                     "SELECT title, price FROM courses ORDER BY start_date"))
+                return catalog + "\n\n" + COURSES["Как устроены курсы"].strip()
             return self.order_tool(db, tool, course, message)
         return CONTACT
 
     def order_tool(self, db, tool, course, message):
         if not self.email:
-            self.waiting = message
+            self.waiting = message[:1000]
             return "Укажите email, который использовали при покупке."
+        if course and not ORDER.search(message):
+            self.number = None
         rows = store.find_orders(db, self.email, self.number, course if not self.number else 0)
         if not rows:
             return "Для этого email заказ не найден. Проверьте адрес и номер."
@@ -103,7 +129,7 @@ class Session:
         if tool == "orders":
             return listing
         if len(rows) > 1:
-            self.waiting = message
+            self.waiting = message[:1000]
             return listing + "\n\nУточните номер заказа."
         self.number = rows[0]["id"]
         answer, self.pending = store.prepare(rows[0], tool, self.email)

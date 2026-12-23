@@ -82,6 +82,7 @@ class Session:
             self.number = None
 
         message = ORDER.sub(r"A-\1", clean)
+        # Короткий ответ с адресом или номером продолжает предыдущую просьбу.
         details = re.fullmatch(r"[\s.,!?№:#-]*(?:(?:моя|мой|вот|почта|email|номер|заказа?)\s*[:,-]?\s*)*"
                                r"(?:\[email\]|A-\d+)[\s.,!]*", message, re.I)
         if self.waiting and details:

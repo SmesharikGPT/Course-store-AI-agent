@@ -19,10 +19,10 @@ class Usage:
     calls: int = 0
 
 
-def choose(system, message, tools, usage, *, courses=False, seed=None):
+def choose(system, message, tools, usage, *, courses=(), seed=None):
     properties = {"tool": {"type": "string", "enum": list(tools)}}
     if courses:
-        properties["course"] = {"type": "integer", "enum": list(range(11))}
+        properties["course"] = {"type": "integer", "enum": [0, *courses]}
     payload = {
         "model": MODEL,
         "messages": [
@@ -52,7 +52,7 @@ def choose(system, message, tools, usage, *, courses=False, seed=None):
         if not isinstance(plan, dict) or set(plan) != set(properties) or plan["tool"] not in tools:
             raise ModelError("Модель выбрала неизвестный инструмент.")
         course = plan.get("course", 0)
-        if type(course) is not int or not 0 <= course <= 10:
+        if type(course) is not int or (course != 0 and course not in courses):
             raise ModelError("Модель указала неизвестный курс.")
         return plan["tool"], course
     except (URLError, OSError) as exc:

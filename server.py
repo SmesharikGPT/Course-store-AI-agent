@@ -12,8 +12,8 @@ import store
 from agent import Session
 from model import MODEL, ModelError
 
-FILES = {"/": "index.html", "/style.css": "style.css", "/chat.js": "chat.js"}
-TYPES = {"html": "text/html", "css": "text/css", "js": "text/javascript"}
+FILES = {"/": "index.html", "/style.css": "style.css", "/chat.js": "chat.js", "/book.svg": "book.svg"}
+TYPES = {"html": "text/html", "css": "text/css", "js": "text/javascript", "svg": "image/svg+xml"}
 TIMEOUT = 30 * 60
 
 

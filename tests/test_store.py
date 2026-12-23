@@ -24,6 +24,15 @@ class ShopTest(unittest.TestCase):
         self.assertRaises(ValueError, store.find_orders, self.db, "")
         self.assertEqual(len(store.find_orders(self.db, ANNA.upper())), 6)
 
+    def test_all_buyers_and_orders(self):
+        owners = dict(self.db.execute("SELECT id, customer_id FROM orders"))
+        for customer, email in self.db.execute("SELECT id, email FROM customers"):
+            expected = {number for number, owner in owners.items() if owner == customer}
+            self.assertEqual({row["id"] for row in store.find_orders(self.db, email)}, expected)
+            for number in owners:
+                found = store.find_orders(self.db, email, number)
+                self.assertEqual(bool(found), number in expected, (customer, number))
+
     def test_refund_boundaries(self):
         for date, progress, allowed in [
             ("2026-11-30", 0, False),

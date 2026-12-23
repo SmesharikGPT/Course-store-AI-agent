@@ -56,8 +56,10 @@ class ChatTest(unittest.TestCase):
         self.assertIn("7920", self.post("decision", decision)["text"])
         self.assertIn("устарело", self.post("decision", decision)["text"])
         with closing(store.connect(self.db_path)) as db:
-            self.assertEqual(db.execute("SELECT amount FROM refunds WHERE order_id='A-107'").fetchone()[0], 7920)
-            self.assertEqual(db.execute("SELECT status FROM orders WHERE id='A-102'").fetchone()[0], "paid")
+            refund = db.execute("SELECT amount FROM refunds WHERE order_id='A-107'").fetchone()
+            other = db.execute("SELECT status FROM orders WHERE id='A-102'").fetchone()
+            self.assertEqual(refund[0], 7920)
+            self.assertEqual(other[0], "paid")
 
     def test_confirmation_must_be_boolean(self):
         with self.assertRaises(HTTPError) as error:

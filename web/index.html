@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Поддержка · Магазин курсов</title>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/chat.js"></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></symbol>
+    <symbol id="person" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 6 0 0 1 14 0"/></symbol>
+    <symbol id="team" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20a7 6 0 0 1 14 0M16 5a3 3 0 0 1 0 6m1 3q5 1 5 6"/></symbol>
+    <symbol id="orders" viewBox="0 0 24 24"><path d="M5 3l3 2 4-2 4 2 3-2v18l-3-2-4 2-4-2-3 2zM9 10h6m-6 4h4"/></symbol>
+    <symbol id="back" viewBox="0 0 24 24"><path d="M3 9h12a6 6 0 0 1 0 12H9M9 3 3 9l6 6"/></symbol>
+    <symbol id="award" viewBox="0 0 24 24"><circle cx="12" cy="9" r="6.5"/><path d="M7 14 6 22l6-3 6 3-1-8M9 9l2 2 4-4"/></symbol>
+  </svg>
+  <header>
+    <div class="brand">
+      <span class="logo"><svg><use href="#book"/></svg></span>
+      <span>Магазин курсов<small>Поддержка покупателей</small></span>
+    </div>
+    <div class="controls">
+      <div class="modes" role="group" aria-label="Режим работы">
+        <button data-mode="single" aria-pressed="true"><svg><use href="#person"/></svg>Один агент</button>
+        <button data-mode="team" aria-pressed="false" title="Диспетчер и профильный специалист"><svg><use href="#team"/></svg>Команда</button>
+      </div>
+      <button id="restart" title="Новый чат" aria-label="Новый чат"><span>+</span><b>Новый чат</b></button>
+    </div>
+  </header>
+
+  <main>
+    <div id="scroll">
+      <section id="welcome">
+        <svg class="books" viewBox="0 0 178 112" aria-hidden="true">
+          <ellipse cx="92" cy="99" rx="72" ry="6" fill="#e1e4dc" stroke="none"/>
+          <g stroke="#183d36" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+            <path d="M148 74H47a12 12 0 0 0 0 24h101a20 20 0 0 1 0-24Z" fill="#fffdf4"/>
+            <path d="M148 74H47a12 12 0 0 0 0 24h101" fill="none" stroke-width="5"/>
+            <path d="M59 85h77" stroke="#cbcdbc" stroke-width="1.6"/>
+            <path d="M28 52h97a11 11 0 0 1 0 22H28q7-11 0-22Z" fill="#ffcf77"/>
+            <path d="M29 52h96a11 11 0 0 1 0 22H29M112 53v20M103 53v20" fill="none"/>
+            <path d="M45 62h40"/>
+            <g transform="rotate(-12 105 45)">
+              <path d="M145 22H65a12 12 0 0 0 0 24h80q-6-12 0-24Z" fill="#fffcf0"/>
+              <path d="M145 22H65a12 12 0 0 0 0 24h80" fill="none" stroke="#21765e" stroke-width="6"/>
+              <path d="M73 33h58" stroke="#cbcdbc" stroke-width="1.6"/>
+              <path d="M93 33v24l7-6 7 6V33Z" fill="#f58969"/>
+            </g>
+            <path d="m29 12 3 9 9 3-9 3-3 9-3-9-9-3 9-3Z" fill="#ffcf77"/>
+            <path d="M155 45v12m-6-6h12M54 9l5 8" fill="none"/>
+          </g>
+        </svg>
+        <h1>Чем помочь?</h1>
+        <p>Проверю заказ, расскажу о курсах и помогу с возвратом.</p>
+        <div class="examples">
+          <button data-text="Покажи мои заказы"><svg><use href="#orders"/></svg>Мои заказы</button>
+          <button data-text="Какие курсы вы предлагаете?"><svg><use href="#book"/></svg>Каталог курсов</button>
+          <button data-text="Хочу вернуть деньги за курс"><svg><use href="#back"/></svg>Оформить возврат</button>
+          <button data-text="Хочу получить сертификат за свой курс"><svg><use href="#award"/></svg>Получить сертификат</button>
+        </div>
+      </section>
+      <section id="history" role="log" aria-live="polite" aria-label="Диалог"></section>
+    </div>
+    <footer>
+      <form>
+        <textarea rows="1" maxlength="1000" placeholder="Напишите сообщение…" aria-label="Сообщение"></textarea>
+        <button id="send" aria-label="Отправить" disabled><svg viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></button>
+      </form>
+      <div class="details">
+        <span id="model"></span><span id="stats"></span>
+        <span>Учебная дата · 15 декабря 2026</span>
+      </div>
+    </footer>
+  </main>
+</body>
+</html>

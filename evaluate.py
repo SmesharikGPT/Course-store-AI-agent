@@ -1,6 +1,7 @@
 import argparse
 import json
 import statistics
+from collections import Counter
 import time
 from contextlib import closing
 from pathlib import Path
@@ -80,8 +81,12 @@ def summary(rows):
     ok = sum(r["ok"] for r in rows)
     tokens = sum(r["prompt"] + r["generated"] for r in rows)
     times = [r["seconds"] for r in rows]
-    print(f"{ok}/{n} ({ok/n:.1%}), токенов {tokens} ({tokens/n:.1f} на прогон), "
+    calls = sum(r["calls"] for r in rows)
+    print(f"{ok}/{n} ({ok/n:.1%}), вызовов {calls}, токенов {tokens} ({tokens/n:.1f} на прогон), "
           f"всего {sum(times):.1f} с, среднее {statistics.mean(times):.2f} с")
+    failures = Counter(r["case"] for r in rows if not r["ok"])
+    for case, count in failures.items():
+        print(f"  {case} — ошибок {count}")
 
 
 def main():
@@ -89,8 +94,18 @@ def main():
     parser.add_argument("--mode", choices=["single", "team"], default="single")
     parser.add_argument("--case", choices=CASES)
     parser.add_argument("--out", type=Path)
+    parser.add_argument("--summary", nargs="+", type=Path, help="Сводка по готовым файлам JSONL без модели")
     args = parser.parse_args()
-    path = args.out or Path("runs", args.mode + ".jsonl")
+    if args.summary:
+        for report in args.summary:
+            print(report)
+            with report.open(encoding="utf-8") as file:
+                rows = [json.loads(line) for line in file if line.strip()]
+            if rows:
+                summary(rows)
+        return
+    name = args.mode + ("-" + args.case if args.case else "")
+    path = args.out or Path("runs", name + ".jsonl")
     path.parent.mkdir(parents=True, exist_ok=True)
     rows = []
     with path.open("w", encoding="utf-8") as file:

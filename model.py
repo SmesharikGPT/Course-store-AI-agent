@@ -49,7 +49,7 @@ def choose(system, message, tools, usage, *, courses=False, seed=None):
         usage.prompt += result["prompt_eval_count"]
         usage.generated += result["eval_count"]
         plan = json.loads(result["message"]["content"])
-        if set(plan) != set(properties) or plan["tool"] not in tools:
+        if not isinstance(plan, dict) or set(plan) != set(properties) or plan["tool"] not in tools:
             raise ModelError("Модель выбрала неизвестный инструмент.")
         course = plan.get("course", 0)
         if type(course) is not int or not 0 <= course <= 10:
